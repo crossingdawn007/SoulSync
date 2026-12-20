@@ -177,6 +177,22 @@ class JellyfinClient(MediaServerBase):
         separator = '&' if '?' in path else '?'
         return f"{base_url}{path}{separator}X-Emby-Token={token}"
 
+    def build_stream_url(self, track_id, max_bitrate=0) -> Optional[str]:
+        """Absolute, token-authenticated ``/Audio/{id}/stream`` URL.
+
+        The same seam as ``NavidromeClient.build_stream_url`` (#809): the
+        player proxies the media server's own stream API, so a library track
+        plays WITHOUT mounting the music into the SoulSync container.
+        ``static=true`` serves the original file (no transcode) and the proxy
+        forwards Range, so seeking works. ``max_bitrate`` is ignored because a
+        static stream is never transcoded. Returns None when not connected or
+        no id.
+        """
+        if not self.base_url or not self.api_key or not track_id:
+            return None
+        return (f"{self.base_url.rstrip('/')}/Audio/{track_id}/stream"
+                f"?static=true&api_key={self.api_key}")
+
     def user_view(self, identity):
         """``as_user`` under the shared hook name (see MediaServerBase)."""
         user_id = (identity or {}).get('user_id')
