@@ -141,6 +141,11 @@ def download_denied_reason(pid, get_profile: Callable[[int], Optional[Dict[str, 
     # no row is not a row that says no (a deleted profile never gets here, the
     # session gate drops it). callers pass a getter that raises on a read
     # error, so an unreadable row lands above instead of here.
+    # an admin profile can use everything (the People page says so), and the
+    # legacy can_download column is a template-derived cache it does not
+    # expose: a group promotion to admin must not leave downloads switched off.
+    if profile and profile.get("is_admin"):
+        return None
     if profile and not profile.get("can_download", True):
         return DOWNLOADS_OFF
     return None
