@@ -159,6 +159,20 @@ def test_source_param_routes_to_specific_client():
     assert result[0]['source'] == 'tidal'
 
 
+def test_lucida_result_is_tagged_lucida_not_soulseek():
+    """A canonical source missing from the set was labelled a Soulseek peer:
+    lucida hits showed as 'soulseek' (or vanished under a Soulseek filter)."""
+    hit = _SearchTrack('From Lucida', 0.8, username='lucida')
+    orch = _FakeOrchestratorMulti(
+        default_results=([hit], []),
+        per_source_results={'lucida': ([hit], [])},
+    )
+    result = basic.run_basic_search('q', orch, _sync_run_async, source='lucida')
+
+    assert len(result) == 1
+    assert result[0]['source'] == 'lucida'
+
+
 def test_scoped_prowlarr_result_keeps_release_title_and_uses_entity_artist():
     """Indexer release titles are not semantic artist/title columns.
 
