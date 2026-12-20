@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Playwright browsers (install with: playwright install chromium)
+.ms-playwright/
+
+# Third-party reference clone (not part of this project)
+lucida-flow/
+
+# lucidadl runtime / user data (also stored in the OS user-data dir)
+.userdata/
+.state.json
+state.json
+state.json.bad
+config.json
+clearance.json
+run.log
+failed.txt
+downloads/
+music/
+inputs/tracks.txt
+inputs/albums.txt
+inputs/playlist.txt
+*_debug.html
+*_debug.png
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editors
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

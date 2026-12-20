@@ -153,6 +153,19 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
+# lucidadl is vendored (vendor/lucidadl/VERSION records the upstream commit and
+# why): it is not resolvable from an index at this commit. Build it into a wheel
+# first, then install it normally so its `lucida` console script lands in
+# /opt/venv/bin (the runtime stage copies /opt/venv, so it is on PATH).
+# click/rich/mutagen already come from requirements.txt. playwright is the
+# Python package only - no browser is installed: clearance is minted by
+# FlareSolverr, never a browser in this pod.
+COPY vendor/lucidadl /src/lucidadl
+RUN pip wheel --no-deps -w /tmp/wheels /src/lucidadl \
+    && pip install --no-deps /tmp/wheels/lucidadl-*.whl \
+    && pip install --no-cache-dir "playwright>=1.40" "httpx[http2]>=0.27" \
+        "pyjson5>=1.6" "imageio-ffmpeg>=0.4" "questionary>=2.0"
+
 # AI subtitles on an NVIDIA GPU (the :cuda tag): the cuBLAS and cuDNN 9 libraries
 # for CUDA 12 that CTranslate2 needs, as pip wheels (~2 GB, so never in the
 # default image). SoulSync loads them itself; no LD_LIBRARY_PATH needed.

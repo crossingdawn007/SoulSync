@@ -1,0 +1,21 @@
+source: https://github.com/Jude-A/lucidadl
+upstream_commit: 54c53d69be2a5bf4f0fad1cac6679c7aa9d4afc0
+upstream_version: 1.4.3
+upstream_tag: v1.4.3-4-g54c53d6
+vendored_on: 2026-11-17
+vendored_by: whiteblossom/music-sync
+
+Why vendored rather than pinned from PyPI: the CLI is not published as a wheel
+we can resolve to this commit, and the orchestrator depends on two behaviours
+that are not part of any stability promise -
+
+  * `lucida album|track <url> -o <dir> --organize` writing into
+    `<out>/Artists/<Artist>/<Album>/` (organize.py:ARTISTS_DIR), which
+    sync/library.py:staged_albums relies on to find the album;
+  * `load_clearance()` / `LUCIDADL_HOME` giving the cookie and the dedup state a
+    fixed home (paths.py:_data_dir), which is what lets the state PVC carry
+    clearance across pod restarts.
+
+Refresh procedure: re-run `rsync` from a checkout at the new upstream commit,
+update this file, rebuild the image, and re-run `python -m sync
+selftest-downloader` plus one real download before merging.

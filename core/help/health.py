@@ -226,6 +226,7 @@ _SOURCE_NAMES = {
     "soulseek": "Soulseek (slskd)", "hifi": "HiFi", "youtube": "YouTube", "tidal": "Tidal",
     "qobuz": "Qobuz", "deezer": "Deezer", "deezer_dl": "Deezer", "torrent": "Torrent client",
     "usenet": "Usenet client", "lidarr": "Lidarr", "soundcloud": "SoundCloud", "amazon": "Amazon Music",
+    "lucida": "Lucida",
 }
 
 

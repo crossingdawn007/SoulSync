@@ -121,6 +121,7 @@ describe('the order, read back', () => {
     expect(pool()).toEqual([
       'qobuz',
       'deezer_dl',
+      'lucida',
       'soundcloud',
       'hifi',
       'torrent',

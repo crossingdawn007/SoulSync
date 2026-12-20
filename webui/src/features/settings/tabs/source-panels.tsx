@@ -334,6 +334,55 @@ export function DeezerPanel({ store }: { store: SettingsStore }) {
   );
 }
 
+// ── Lucida ──
+
+export function LucidaPanel({ store }: { store: SettingsStore }) {
+  const settings = useSettings(store);
+  const flaresolverrUrl = text(settings.lucida?.flaresolverr_url);
+  const service = text(settings.lucida?.service) || 'qobuz';
+
+  return (
+    <Panel id="lucida-settings-container">
+      <SheetGroup title="Connection" />
+      <SheetField
+        label="FlareSolverr URL"
+        htmlFor="lucida-flaresolverr-url"
+        help="Solves lucida.to's Cloudflare challenge. SoulSync never launches a browser for it."
+        more={
+          <>
+            Point this at a running FlareSolverr (default port 8191). Without it lucida
+            search and downloads fail.
+          </>
+        }
+      >
+        <TextField
+          full
+          id="lucida-flaresolverr-url"
+          placeholder="http://flaresolverr:8191"
+          value={flaresolverrUrl}
+          onChange={(event) => store.set('lucida', 'flaresolverr_url', event.target.value)}
+        />
+      </SheetField>
+      <Row
+        field
+        label="Catalogue"
+        htmlFor="lucida-service"
+        help="The service lucida searches first. Another one is tried when it returns nothing."
+      >
+        <Select
+          id="lucida-service"
+          options={[
+            { value: 'qobuz', label: 'Qobuz' },
+            { value: 'amazon', label: 'Amazon Music' },
+          ]}
+          value={service}
+          onChange={(event) => store.set('lucida', 'service', event.target.value)}
+        />
+      </Row>
+    </Panel>
+  );
+}
+
 // ── SoundCloud ──
 
 /** settings.js testSoundcloudConnection; also the probe when its sheet opens */
@@ -1507,5 +1556,6 @@ export function SourcePanels({ store, part }: SettingsTabProps) {
       </>
     );
   }
+  if (part === 'lucida') return <LucidaPanel store={store} />;
   return null;
 }
