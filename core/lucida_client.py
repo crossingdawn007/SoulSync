@@ -72,7 +72,7 @@ class LucidaDownloadClient(DownloadSourcePlugin):
     def is_configured(self) -> bool:
         return bool(self._flaresolverr)
 
-    async def check_connection(self) -> bool:
+    def check_connection_sync(self) -> bool:
         """Probe FlareSolverr: it is the only remote dependency we can test
         cheaply, and without it every lucida request fails anyway."""
         if not self._flaresolverr:
@@ -88,6 +88,11 @@ class LucidaDownloadClient(DownloadSourcePlugin):
             return response.status_code == 200
         except Exception:  # noqa: BLE001 - an unreachable probe is False, not an error
             return False
+
+    async def check_connection(self) -> bool:
+        from core.async_utils import run_blocking
+
+        return await run_blocking(self.check_connection_sync)
 
     # ─── Search ─────────────────────────────────────────────────
 

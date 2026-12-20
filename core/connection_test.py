@@ -462,6 +462,15 @@ def run_service_test(service, test_config):
                 return False, f"Prowlarr returned HTTP {resp.status_code}"
             except Exception as e:
                 return False, f"Prowlarr connection error: {str(e)}"
+        elif service == "lucida":
+            from core.lucida_client import LucidaDownloadClient
+            lucida = LucidaDownloadClient()
+            if not lucida.is_configured():
+                return False, "FlareSolverr URL is required for Lucida."
+            if lucida.check_connection_sync():
+                return True, "FlareSolverr reachable. Lucida can mint clearance."
+            return False, ("FlareSolverr did not answer. Check the URL in the Lucida "
+                           "settings and that it is running.")
         elif service == "lidarr" or service == "lidarr_download":
             url = config_manager.get('lidarr_download.url', '')
             api_key = config_manager.get('lidarr_download.api_key', '')

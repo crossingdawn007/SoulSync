@@ -378,6 +378,7 @@ export function createSourcesModel({
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
       }).then((j) => j.success === true),
+    lucida: () => testConnection('lucida'),
     lidarr: () => testConnection('lidarr'),
     soundcloud: () =>
       fetchJson('/api/soundcloud/status').then((j) => j.available === true && j.reachable === true),
