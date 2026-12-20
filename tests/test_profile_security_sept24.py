@@ -72,12 +72,17 @@ def test_targeted_limiter_caps_spraying_across_accounts():
 
 def test_download_check_denies_a_missing_profile():
     """int(pid or 1) turned 'no profile' into the admin and allowed it."""
-    rows = {5: {'id': 5, 'can_download': False}, 6: {'id': 6, 'can_download': True}}
+    rows = {5: {'id': 5, 'can_download': False}, 6: {'id': 6, 'can_download': True},
+            7: {'id': 7, 'can_download': False, 'is_admin': True}}
     assert download_denied_reason(None, rows.get)
     assert download_denied_reason(99, rows.get) is None  # no row is not a no
     assert download_denied_reason(5, rows.get)
     assert download_denied_reason(6, rows.get) is None
     assert download_denied_reason(1, rows.get) is None
+    # an admin profile promoted from a group keeps the template's cached
+    # can_download=False column, but the People page shows no switch for it:
+    # it must not be the one thing an admin cannot turn back on.
+    assert download_denied_reason(7, rows.get) is None
     assert profile_can_download({'id': 1, 'can_download': False}) is True
     assert profile_can_download({'id': 5, 'can_download': False}) is False
     assert profile_can_download(None) is False
