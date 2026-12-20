@@ -1,6 +1,9 @@
 [tool.ruff]
 target-version = "py311"
 line-length = 160
+# vendor/ is upstream code copied verbatim (lucidadl); its style is not ours to
+# fix, and a re-sync would undo any changes anyway.
+extend-exclude = ["vendor"]
 
 [tool.ruff.lint]
 # Start lenient — catch real bugs, not style nits
