@@ -439,6 +439,7 @@ export const SOURCE_CONFIG_ID_BY_SRC: Record<string, string> = {
   qobuz: 'qobuz-settings-container',
   hifi: 'hifi-download-settings-container',
   deezer_dl: 'deezer-download-settings-container',
+  lucida: 'lucida-settings-container',
   lidarr: 'lidarr-download-settings-container',
   soundcloud: 'soundcloud-download-settings-container',
   torrent: 'torrent-client-settings-container',

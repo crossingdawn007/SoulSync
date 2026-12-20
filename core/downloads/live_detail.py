@@ -26,6 +26,7 @@ SOURCE_LABELS = {
     "qobuz": "Qobuz",
     "hifi": "HiFi",
     "deezer_dl": "Deezer",
+    "lucida": "Lucida",
     "lidarr": "Lidarr",
     "soundcloud": "SoundCloud",
     "amazon": "Amazon",

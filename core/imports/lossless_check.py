@@ -64,7 +64,7 @@ SLICES = (0.2, 0.5, 0.8)
 # a file is kept and the doubt logged, never quarantined. the names are the
 # download sources' own (core/downloads/source_policy): a deezer download is
 # 'deezer_dl', so a bare 'deezer' only ever matched a soulseek user (#2482)
-OFFICIAL_STORES = frozenset(("tidal", "qobuz", "hifi", "deezer_dl", "amazon"))
+OFFICIAL_STORES = frozenset(("tidal", "qobuz", "hifi", "deezer_dl", "amazon", "lucida"))
 _MEAN = re.compile(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB")
 
 

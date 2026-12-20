@@ -44,6 +44,7 @@ from core.download_plugins.torrent import TorrentDownloadPlugin
 from core.download_plugins.usenet import UsenetDownloadPlugin
 from core.hifi_client import HiFiClient
 from core.lidarr_download_client import LidarrDownloadClient
+from core.lucida_client import LucidaDownloadClient
 from core.qobuz_client import QobuzClient
 from core.soulseek_client import SoulseekClient
 from core.soundcloud_client import SoundcloudClient
@@ -190,6 +191,7 @@ def build_default_registry() -> DownloadPluginRegistry:
     # ``deezer`` so future-facing code reads naturally.
     registry.register(PluginSpec(name='deezer',    factory=DeezerDownloadClient,   display_name='Deezer',
                                  aliases=('deezer_dl',)))
+    registry.register(PluginSpec(name='lucida',    factory=LucidaDownloadClient,   display_name='Lucida'))
     registry.register(PluginSpec(name='lidarr',    factory=LidarrDownloadClient,   display_name='Lidarr'))
     registry.register(PluginSpec(name='soundcloud',factory=SoundcloudClient,       display_name='SoundCloud'))
     registry.register(PluginSpec(name='torrent',   factory=TorrentDownloadPlugin,  display_name='Torrent (Prowlarr)'))

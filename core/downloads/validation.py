@@ -736,7 +736,7 @@ def _score_streaming_candidates(results, spotify_track, why=None):
                               for kw in _version_keywords)
 
     scored = []
-    _strict_duration_sources = {'tidal', 'qobuz', 'hifi', 'deezer_dl', 'amazon'}
+    _strict_duration_sources = {'tidal', 'qobuz', 'hifi', 'deezer_dl', 'amazon', 'lucida'}
     _handle_aliases = _youtube_handle_aliases(results, expected_artists)
     for r in results:
         # Score using matching engine's generic scorer (same weights as Soulseek).

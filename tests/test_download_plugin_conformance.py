@@ -58,6 +58,7 @@ def _import_plugin_classes():
     from core.hifi_client import HiFiClient
     from core.deezer_download_client import DeezerDownloadClient
     from core.lidarr_download_client import LidarrDownloadClient
+    from core.lucida_client import LucidaDownloadClient
     from core.soundcloud_client import SoundcloudClient
     from core.amazon_download_client import AmazonDownloadClient
 
@@ -69,6 +70,7 @@ def _import_plugin_classes():
         'hifi': HiFiClient,
         'deezer': DeezerDownloadClient,
         'lidarr': LidarrDownloadClient,
+        'lucida': LucidaDownloadClient,
         'soundcloud': SoundcloudClient,
         'amazon': AmazonDownloadClient,
     }
@@ -85,7 +87,7 @@ def test_default_registry_registers_all_sources():
     expected = {
         'soulseek', 'youtube', 'tidal', 'qobuz',
         'hifi', 'deezer', 'lidarr', 'soundcloud', 'amazon',
-        'torrent', 'usenet',
+        'lucida', 'torrent', 'usenet',
     }
     assert set(registry.names()) == expected
 
@@ -105,7 +107,7 @@ def test_deezer_dl_alias_is_registered_against_deezer_spec():
 
 @pytest.mark.parametrize('plugin_name', [
     'soulseek', 'youtube', 'tidal', 'qobuz',
-    'hifi', 'deezer', 'lidarr', 'soundcloud', 'amazon',
+    'hifi', 'deezer', 'lidarr', 'soundcloud', 'amazon', 'lucida',
 ])
 def test_plugin_class_has_all_required_methods(plugin_name):
     """Every registered plugin class exposes every protocol method
@@ -125,7 +127,7 @@ def test_plugin_class_has_all_required_methods(plugin_name):
 
 @pytest.mark.parametrize('plugin_name', [
     'soulseek', 'youtube', 'tidal', 'qobuz',
-    'hifi', 'deezer', 'lidarr', 'soundcloud', 'amazon',
+    'hifi', 'deezer', 'lidarr', 'soundcloud', 'amazon', 'lucida',
 ])
 def test_plugin_class_async_methods_are_coroutines(plugin_name):
     """Methods declared async in the protocol must be async on every

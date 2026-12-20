@@ -2014,6 +2014,40 @@
       "asked": "guard-probe",
       "shows": ["lidarr_download.download_path"]
     },
+    "#lucida-flaresolverr-url": {
+      "sel": "#lucida-flaresolverr-url",
+      "kind": "text",
+      "sides": ["music", "video"],
+      "scenario": "music",
+      "from": "",
+      "to": "http://guard.example:4321",
+      "saves": {
+        "settings": {
+          "lucida": {
+            "flaresolverr_url": "http://guard.example:4321"
+          }
+        }
+      },
+      "asked": "http://guard.example:4321",
+      "shows": ["lucida.flaresolverr_url"]
+    },
+    "#lucida-service": {
+      "sel": "#lucida-service",
+      "kind": "select",
+      "sides": ["music", "video"],
+      "scenario": "music",
+      "from": "qobuz",
+      "to": "amazon",
+      "saves": {
+        "settings": {
+          "lucida": {
+            "service": "amazon"
+          }
+        }
+      },
+      "asked": "amazon",
+      "shows": ["lucida.service"]
+    },
     "#youtube-cookies-browser": {
       "sel": "#youtube-cookies-browser",
       "kind": "select",
@@ -14806,6 +14840,20 @@
       "sides": ["music"],
       "scenario": "music"
     },
+    "#dlchain-panel \"lucida settings\"": {
+      "label": "lucida settings",
+      "anchor": "dlchain-panel",
+      "count": 1,
+      "sides": ["music"],
+      "scenario": "music"
+    },
+    "#dlchain-panel \"Use lucida\"": {
+      "label": "Use lucida",
+      "anchor": "dlchain-panel",
+      "count": 1,
+      "sides": ["music"],
+      "scenario": "music"
+    },
     "#dlchain-panel \"SoundCloud settings\"": {
       "label": "SoundCloud settings",
       "anchor": "dlchain-panel",
@@ -15778,6 +15826,13 @@
       "label": "More about this setting",
       "anchor": "lidarr-download-settings-container",
       "count": 4,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#lucida-settings-container \"More about this setting\"": {
+      "label": "More about this setting",
+      "anchor": "lucida-settings-container",
+      "count": 2,
       "sides": ["music", "video"],
       "scenario": "music"
     },
