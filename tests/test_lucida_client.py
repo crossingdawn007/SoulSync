@@ -103,7 +103,7 @@ def test_download_runs_the_cli_and_completes_the_engine_record(tmp_path, monkeyp
     record = _wait_for(engine, download_id)
 
     assert record['state'] == 'Completed, Succeeded'
-    assert record['file_path'].endswith('/Artists')
+    assert record['file_path'].endswith('/01.flac')
     assert [Path(p).name for p in record['audio_files']] == ['01.flac']
 
 

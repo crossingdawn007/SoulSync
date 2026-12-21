@@ -133,7 +133,10 @@ def prepare_stream_task(track_data, deps: PrepareStreamDeps):
             logger.info("Download initiated for streaming")
             
             # Enhanced monitoring with queue timeout detection (matching GUI)
-            max_wait_time = 60  # Increased timeout
+            # Lucida resolves a URL through the CLI (Cloudflare clearance,
+            # then the provider fetch), routinely slower than a peer
+            # transfer; give it room instead of timing out at 60 s.
+            max_wait_time = 300 if track_data.get('username') == 'lucida' else 60
             poll_interval = 1.5  # More frequent polling
             queue_timeout = 15   # Queue timeout like GUI
             wait_count = 0

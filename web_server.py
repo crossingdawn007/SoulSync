@@ -4102,29 +4102,32 @@ def _find_downloaded_file(download_path, track_data):
     is_amazon = track_data.get('username') == 'amazon'
     is_deezer = track_data.get('username') in ('deezer', 'deezer_dl')
     is_soundcloud = track_data.get('username') == 'soundcloud'
+    is_lucida = track_data.get('username') == 'lucida'
     is_streaming_source = (
         is_youtube or is_tidal or is_qobuz or is_hifi or is_amazon
-        or is_deezer or is_soundcloud
+        or is_deezer or is_soundcloud or is_lucida
     )
+
+    def _stream_source_label():
+        for flag, name in (
+            (is_lucida, 'Lucida'), (is_hifi, 'HiFi'), (is_qobuz, 'Qobuz'),
+            (is_amazon, 'Amazon'), (is_deezer, 'Deezer'),
+            (is_soundcloud, 'SoundCloud'), (is_tidal, 'Tidal'),
+        ):
+            if flag:
+                return name
+        return 'YouTube'
+
     target_filename_youtube = None
     if is_streaming_source and '||' in target_filename:
         parts = target_filename.split('||')
-        title = parts[-1]
-        if is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
-            # Tidal/Qobuz/HiFi/Amazon/Deezer/SoundCloud files can be flac, mp3, opus, etc. — match any audio extension
+        # lucida's encoding is url||title||kind, the others id||title
+        title = parts[1] if is_lucida and len(parts) > 1 else parts[-1]
+        if is_lucida or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
+            # Tidal/Qobuz/HiFi/Amazon/Deezer/SoundCloud/Lucida files can be flac, mp3, opus, etc. — match any audio extension
             safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
             target_filename_youtube = safe_title  # Extension-less for flexible matching
-            source_name = (
-                'HiFi' if is_hifi else (
-                    'Qobuz' if is_qobuz else (
-                        'Amazon' if is_amazon else (
-                            'Deezer' if is_deezer else (
-                                'SoundCloud' if is_soundcloud else 'Tidal'
-                            )
-                        )
-                    )
-                )
-            )
+            source_name = _stream_source_label()
             logger.debug(f"[{source_name} Stream] Looking for file starting with: {target_filename_youtube}")
         else:
             # yt-dlp will create "Title.mp3" from "Title"
@@ -4162,23 +4165,11 @@ def _find_downloaded_file(download_path, track_data):
                     # For Tidal, compare without extension (file could be .flac or .m4a)
                     compare_target = target_filename_youtube.lower()
                     compare_file = file.lower()
-                    if is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
+                    if is_lucida or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
                         compare_file = os.path.splitext(compare_file)[0]
                     similarity = SequenceMatcher(None, compare_file, compare_target).ratio()
 
-                    source_label = (
-                        'HiFi' if is_hifi else (
-                            'Qobuz' if is_qobuz else (
-                                'Amazon' if is_amazon else (
-                                    'Deezer' if is_deezer else (
-                                        'SoundCloud' if is_soundcloud else (
-                                            'Tidal' if is_tidal else 'YouTube'
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    )
+                    source_label = _stream_source_label()
                     logger.debug(f"[{source_label} Stream] Comparing: '{file}' vs '{target_filename_youtube}' = {similarity:.2f}")
 
                     # Keep track of best match
@@ -4198,19 +4189,7 @@ def _find_downloaded_file(download_path, track_data):
 
         # For streaming sources, if we found a good enough match (80%+), use it
         if is_streaming_source and best_match and best_similarity >= 0.80:
-            source_label = (
-                'HiFi' if is_hifi else (
-                    'Qobuz' if is_qobuz else (
-                        'Amazon' if is_amazon else (
-                            'Deezer' if is_deezer else (
-                                'SoundCloud' if is_soundcloud else (
-                                    'Tidal' if is_tidal else 'YouTube'
-                                )
-                            )
-                        )
-                    )
-                )
-            )
+            source_label = _stream_source_label()
             logger.debug(f"Found good match ({best_similarity:.2f}) for {source_label} streaming file: {best_match}")
             return best_match
 

@@ -149,6 +149,10 @@ class LucidaDownloadClient(DownloadSourcePlugin):
 
     # ─── Download ──────────────────────────────────────────────
 
+    def set_engine(self, engine) -> None:
+        """The download engine hands itself over at registration."""
+        self._engine = engine
+
     async def download(
         self, username: str, filename: str, file_size: int = 0
     ) -> Optional[str]:
@@ -255,7 +259,13 @@ class LucidaDownloadClient(DownloadSourcePlugin):
             return None
 
         artists_dir = staging / 'Artists'
-        result = str(artists_dir) if artists_dir.is_dir() else str(files[0])
+        # A track is what the player streams: its file_path must be the audio
+        # file, not the organised folder. Albums keep the folder so the
+        # importer sees the whole release.
+        if kind == 'album' and artists_dir.is_dir():
+            result = str(artists_dir)
+        else:
+            result = str(files[0])
         if self._engine is not None:
             self._engine.update_record(
                 'lucida',
