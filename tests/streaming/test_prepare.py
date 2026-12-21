@@ -280,6 +280,21 @@ def test_find_downloaded_file_deezer(tmp_path):
     assert found == str(song_file)
 
 
+def test_find_downloaded_file_lucida(tmp_path):
+    """web_server._find_downloaded_file finds lucida files with url||title||kind."""
+    from web_server import _find_downloaded_file
+
+    dl_dir = tmp_path / 'downloads'
+    organised = dl_dir / 'lucida' / 'dl-1' / 'Artists' / 'A' / 'B'
+    organised.mkdir(parents=True)
+    song_file = organised / 'Cool Song.flac'
+    song_file.write_bytes(b'x' * 2048)
+
+    track_data = {'username': 'lucida', 'filename': 'https://lucida.to/x||Cool Song||track'}
+    found = _find_downloaded_file(str(dl_dir), track_data)
+    assert found == str(song_file)
+
+
 def test_find_streaming_download_deezer_alias_match():
     """web_server._find_streaming_download_in_all_downloads matches deezer vs deezer_dl."""
     from web_server import _find_streaming_download_in_all_downloads

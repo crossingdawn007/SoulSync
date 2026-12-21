@@ -182,9 +182,14 @@ def prepare_stream_task(track_data, deps: PrepareStreamDeps):
             # Enhanced monitoring with queue timeout + no-progress timeout (§12d):
             # slow-but-progressing downloads survive past 60s; stalled downloads
             # with zero byte growth for NO_PROGRESS_TIMEOUT give up cleanly.
+            # Lucida resolves a URL through the CLI (Cloudflare clearance,
+            # then the provider fetch), routinely slower than a peer
+            # transfer; give it room instead of timing out at 60 s.
             poll_interval = POLL_INTERVAL
             queue_timeout = QUEUE_TIMEOUT
-            no_progress_timeout = NO_PROGRESS_TIMEOUT
+            no_progress_timeout = (
+                300.0 if track_data.get('username') == 'lucida' else NO_PROGRESS_TIMEOUT
+            )
             started_at = time.monotonic()
             last_progress_at = started_at
             last_bytes_seen = -1
