@@ -20,6 +20,7 @@ export const DOWNLOAD_SERVICE_ICONS: Record<string, string> = {
   torrent: '🧲',
   usenet: '📰',
   friend: '🤝',
+  lucida: '🌐',
 };
 
 export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
@@ -36,6 +37,7 @@ export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
   torrent: 'Torrent',
   usenet: 'Usenet',
   friend: "Friend's server",
+  lucida: 'Lucida',
 };
 
 /** 90/70 score banding shared by both steps (3446, 3640). */

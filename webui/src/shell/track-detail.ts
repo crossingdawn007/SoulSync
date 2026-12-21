@@ -284,6 +284,7 @@ const SOURCE_NAMES: Record<string, string> = {
   torrent: 'Torrent',
   usenet: 'Usenet',
   friend: "Friend's server",
+  lucida: 'Lucida',
 };
 
 function _el<K extends keyof HTMLElementTagNameMap>(

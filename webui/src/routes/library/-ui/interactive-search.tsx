@@ -288,6 +288,7 @@ const SOURCE_LABELS: Record<string, string> = {
   amazon: 'Amazon',
   lidarr: 'Lidarr',
   friend: "Friend's server",
+  lucida: 'Lucida',
 };
 
 /** The download source (Soulseek / Usenet / HiFi / …) for the Source column. */
