@@ -14840,15 +14840,15 @@
       "sides": ["music"],
       "scenario": "music"
     },
-    "#dlchain-panel \"lucida settings\"": {
-      "label": "lucida settings",
+    "#dlchain-panel \"Lucida settings\"": {
+      "label": "Lucida settings",
       "anchor": "dlchain-panel",
       "count": 1,
       "sides": ["music"],
       "scenario": "music"
     },
-    "#dlchain-panel \"Use lucida\"": {
-      "label": "Use lucida",
+    "#dlchain-panel \"Use Lucida\"": {
+      "label": "Use Lucida",
       "anchor": "dlchain-panel",
       "count": 1,
       "sides": ["music"],

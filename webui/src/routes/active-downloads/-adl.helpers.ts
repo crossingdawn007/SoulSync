@@ -174,6 +174,7 @@ const SOURCE_LABELS: Record<string, string> = {
   amazon: 'Amazon',
   lidarr: 'Lidarr',
   soundcloud: 'SoundCloud',
+  lucida: 'Lucida',
 };
 
 /** Known source → display name; an unknown one shows raw, none shows 'Release'. */

@@ -77,6 +77,7 @@ const _SS_BRAND: Record<string, string> = {
   deezer_dl: '#a238ff',
   lidarr: '#3fbf6e',
   soundcloud: '#ff5500',
+  lucida: '#00b3a4',
 };
 function _ssBrand(id: string): string {
   return _SS_BRAND[id] || '#7c5cff';
@@ -120,6 +121,7 @@ const _SS_DL_FALLBACK: Record<string, string> = {
   soundcloud: 'SoundCloud',
   torrent: 'Torrent',
   usenet: 'Usenet',
+  lucida: 'Lucida',
 };
 
 function _ssDownloadInfo(id: string): { name: string; logo?: string; emoji?: string } {

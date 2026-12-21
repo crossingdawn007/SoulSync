@@ -68,6 +68,7 @@ export const SOURCE_LOOK: Record<string, SourceLook> = {
     group: 'Streaming service',
   },
   lidarr: { name: 'Lidarr', icon: 'box', brand: '0, 200, 100', group: 'Library manager' },
+  lucida: { name: 'Lucida', icon: 'wave', brand: '0, 179, 164', group: 'Streaming service' },
   soundcloud: {
     name: 'SoundCloud',
     logo: `${BRANDS}soundcloud.png`,

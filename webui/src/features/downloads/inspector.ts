@@ -19,6 +19,7 @@ export const DOWNLOAD_SERVICE_ICONS: Record<string, string> = {
   soundcloud: '☁️',
   torrent: '🧲',
   usenet: '📰',
+  lucida: '🌐',
 };
 
 export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
@@ -34,6 +35,7 @@ export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
   soundcloud: 'SoundCloud',
   torrent: 'Torrent',
   usenet: 'Usenet',
+  lucida: 'Lucida',
 };
 
 /** 90/70 score banding shared by both steps (3446, 3640). */

@@ -283,6 +283,7 @@ const SOURCE_NAMES: Record<string, string> = {
   soundcloud: 'SoundCloud',
   torrent: 'Torrent',
   usenet: 'Usenet',
+  lucida: 'Lucida',
 };
 
 function _el<K extends keyof HTMLElementTagNameMap>(

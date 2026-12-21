@@ -193,6 +193,7 @@ export const DOWNLOAD_SOURCE_NAMES: Record<string, string> = {
   torrent: 'Torrent',
   usenet: 'Usenet',
   hybrid: 'Hybrid',
+  lucida: 'Lucida',
 };
 
 export function soulseekCard(statusData: GenericServiceStatus): ServiceCardView {
