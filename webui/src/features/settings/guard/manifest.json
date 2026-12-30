@@ -2082,6 +2082,23 @@
       "asked": "amazon",
       "shows": ["lucida.service"]
     },
+    "#cyan-dl-quality": {
+      "sel": "#cyan-dl-quality",
+      "kind": "select",
+      "sides": ["music", "video"],
+      "scenario": "music",
+      "from": "best",
+      "to": "cd",
+      "saves": {
+        "settings": {
+          "cyan_dl": {
+            "quality": "cd"
+          }
+        }
+      },
+      "asked": "cd",
+      "shows": ["cyan_dl.quality"]
+    },
     "#youtube-cookies-browser": {
       "sel": "#youtube-cookies-browser",
       "kind": "select",
@@ -14972,6 +14989,20 @@
       "sides": ["music"],
       "scenario": "music"
     },
+    "#dlchain-panel \"Cyan-DL settings\"": {
+      "label": "Cyan-DL settings",
+      "anchor": "dlchain-panel",
+      "count": 1,
+      "sides": ["music"],
+      "scenario": "music"
+    },
+    "#dlchain-panel \"Use Cyan-DL\"": {
+      "label": "Use Cyan-DL",
+      "anchor": "dlchain-panel",
+      "count": 1,
+      "sides": ["music"],
+      "scenario": "music"
+    },
     "#dlchain-panel \"SoundCloud settings\"": {
       "label": "SoundCloud settings",
       "anchor": "dlchain-panel",
@@ -15964,6 +15995,13 @@
       "label": "More about this setting",
       "anchor": "lucida-settings-container",
       "count": 2,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#cyan-dl-settings-container \"More about this setting\"": {
+      "label": "More about this setting",
+      "anchor": "cyan-dl-settings-container",
+      "count": 1,
       "sides": ["music", "video"],
       "scenario": "music"
     },

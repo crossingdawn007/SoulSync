@@ -488,6 +488,13 @@ def run_service_test(service, test_config):
                 return True, "FlareSolverr reachable. Lucida can mint clearance."
             return False, ("FlareSolverr did not answer. Check the URL in the Lucida "
                            "settings and that it is running.")
+        elif service == "cyan_dl":
+            from core.cyan_dl_client import CyanDlDownloadClient
+            cyan = CyanDlDownloadClient()
+            if cyan.check_connection_sync():
+                return True, "cyan-dl.pages.dev reachable. Amazon Music links can be archived."
+            return False, ("cyan-dl.pages.dev did not answer. Check outbound network "
+                           "access to the cyan-dl service.")
         elif service == "lidarr" or service == "lidarr_download":
             url = config_manager.get('lidarr_download.url', '')
             api_key = config_manager.get('lidarr_download.api_key', '')

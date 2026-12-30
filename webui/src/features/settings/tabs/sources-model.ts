@@ -29,7 +29,10 @@ export const INVERT_BRAND_MARKS = new Set(['tidal', 'qobuz', 'soundcloud']);
 /** the pool's groups, in order; an id in none of them goes under "Other" */
 export const DLCHAIN_GROUPS = [
   { label: 'Peer-to-peer', ids: ['soulseek'] },
-  { label: 'Streaming services', ids: ['tidal', 'qobuz', 'deezer_dl', 'lucida', 'soundcloud', 'hifi'] },
+  {
+    label: 'Streaming services',
+    ids: ['tidal', 'qobuz', 'deezer_dl', 'lucida', 'cyan_dl', 'soundcloud', 'hifi'],
+  },
   { label: 'Public video', ids: ['youtube'] },
   { label: 'Torrent & Usenet', ids: ['torrent', 'usenet', 'extto'] },
   { label: 'Library manager', ids: ['lidarr'] },
@@ -44,6 +47,7 @@ export const HYBRID_SOURCES: SourceMeta[] = [
   { id: 'hifi', name: 'HiFi', icon: null, emoji: '🎶' },
   { id: 'deezer_dl', name: 'Deezer', icon: '/static/img/brands/deezer.png', emoji: '🎧' },
   { id: 'lucida', name: 'Lucida', icon: null, emoji: '🌐' },
+  { id: 'cyan_dl', name: 'Cyan-DL', icon: null, emoji: '💿' },
   { id: 'lidarr', name: 'Lidarr', icon: null, emoji: '📦' },
   { id: 'soundcloud', name: 'SoundCloud', icon: '/static/img/brands/soundcloud.png', emoji: '☁️' },
   { id: 'torrent', name: 'Torrent', icon: null, emoji: '🧲' },
@@ -70,6 +74,7 @@ export const SOURCE_CONFIG_ID_BY_SRC: Record<string, string> = {
   hifi: 'hifi-download-settings-container',
   deezer_dl: 'deezer-download-settings-container',
   lucida: 'lucida-settings-container',
+  cyan_dl: 'cyan-dl-settings-container',
   lidarr: 'lidarr-download-settings-container',
   soundcloud: 'soundcloud-download-settings-container',
   torrent: 'torrent-client-settings-container',
@@ -382,6 +387,7 @@ export function createSourcesModel({
         body: '{}',
       }).then((j) => j.success === true),
     lucida: () => testConnection('lucida'),
+    cyan_dl: () => testConnection('cyan_dl'),
     lidarr: () => testConnection('lidarr'),
     soundcloud: () =>
       fetchJson('/api/soundcloud/status').then((j) => j.available === true && j.reachable === true),

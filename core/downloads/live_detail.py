@@ -27,6 +27,7 @@ SOURCE_LABELS = {
     "hifi": "HiFi",
     "deezer_dl": "Deezer",
     "lucida": "Lucida",
+    "cyan_dl": "Cyan-DL",
     "lidarr": "Lidarr",
     "soundcloud": "SoundCloud",
     "amazon": "Amazon",

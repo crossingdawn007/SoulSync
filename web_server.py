@@ -4250,14 +4250,15 @@ def _find_downloaded_file(download_path, track_data):
     is_deezer = track_data.get('username') in ('deezer', 'deezer_dl')
     is_soundcloud = track_data.get('username') == 'soundcloud'
     is_lucida = track_data.get('username') == 'lucida'
+    is_cyan_dl = track_data.get('username') == 'cyan_dl'
     is_streaming_source = (
         is_youtube or is_tidal or is_qobuz or is_hifi or is_amazon
-        or is_deezer or is_soundcloud or is_lucida
+        or is_deezer or is_soundcloud or is_lucida or is_cyan_dl
     )
 
     def _stream_source_label():
         for flag, name in (
-            (is_lucida, 'Lucida'), (is_hifi, 'HiFi'), (is_qobuz, 'Qobuz'),
+            (is_lucida, 'Lucida'), (is_cyan_dl, 'Cyan-DL'), (is_hifi, 'HiFi'), (is_qobuz, 'Qobuz'),
             (is_amazon, 'Amazon'), (is_deezer, 'Deezer'),
             (is_soundcloud, 'SoundCloud'), (is_tidal, 'Tidal'),
         ):
@@ -4268,10 +4269,10 @@ def _find_downloaded_file(download_path, track_data):
     target_filename_youtube = None
     if is_streaming_source and '||' in target_filename:
         parts = target_filename.split('||')
-        # lucida's encoding is url||title||kind, the others id||title
-        title = parts[1] if is_lucida and len(parts) > 1 else parts[-1]
-        if is_lucida or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
-            # Tidal/Qobuz/HiFi/Amazon/Deezer/SoundCloud/Lucida files can be flac, mp3, opus, etc. — match any audio extension
+        # lucida/cyan_dl encode url||title||kind, the others id||title
+        title = parts[1] if (is_lucida or is_cyan_dl) and len(parts) > 1 else parts[-1]
+        if is_lucida or is_cyan_dl or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
+            # Tidal/Qobuz/HiFi/Amazon/Deezer/SoundCloud/Lucida/Cyan-DL files can be flac, mp3, opus, etc. — match any audio extension
             safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
             target_filename_youtube = safe_title  # Extension-less for flexible matching
             source_name = _stream_source_label()
@@ -4312,7 +4313,7 @@ def _find_downloaded_file(download_path, track_data):
                     # For Tidal, compare without extension (file could be .flac or .m4a)
                     compare_target = target_filename_youtube.lower()
                     compare_file = file.lower()
-                    if is_lucida or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
+                    if is_lucida or is_cyan_dl or is_tidal or is_qobuz or is_hifi or is_amazon or is_deezer or is_soundcloud:
                         compare_file = os.path.splitext(compare_file)[0]
                     similarity = SequenceMatcher(None, compare_file, compare_target).ratio()
 
@@ -4752,7 +4753,7 @@ def get_status():
             # don't depend on slskd being reachable — when one of these is the
             # active source, surface "connected" without probing slskd so the
             # dashboard / sidebar indicator stays green.
-            serverless_sources = ('youtube', 'hifi', 'qobuz', 'tidal', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend')
+            serverless_sources = ('youtube', 'hifi', 'qobuz', 'tidal', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl')
             is_serverless = (download_mode in serverless_sources or
                              (download_mode == 'hybrid' and
                               hybrid_order and any(s in serverless_sources for s in hybrid_order)))
@@ -5601,7 +5602,7 @@ def handle_settings():
                         config_manager.set('setup.in_progress', True)
                         config_manager.set('setup.rerun_at', time.time())
 
-                for service in ['spotify', 'plex', 'jellyfin', 'navidrome', 'music_assistant', 'soulseek', 'download_source', 'settings', 'database', 'metadata_enhancement', 'file_organization', 'playlist_sync', 'tidal', 'tidal_download', 'qobuz', 'hifi', 'hifi_download', 'soundcloud_download', 'deezer_download', 'amazon_download', 'lidarr_download', 'prowlarr', 'jackett', 'flaresolverr', 'lucida', 'lrclib', 'torrent_client', 'usenet_client', 'listenbrainz', 'acoustid', 'lastfm', 'genius', 'pollinations', 'fanart', 'import', 'lossy_copy', 'album_downloads', 'listening_stats', 'holiday_music', 'ui_appearance', 'youtube', 'content_filter', 'itunes', 'm3u_export', 'musicbrainz', 'deezer', 'audiodb', 'metadata', 'hydrabase', 'security', 'discogs', 'concerts', 'library', 'discover', 'wishlist', 'genre_whitelist', 'post_processing', 'loudness', 'playlists', 'podcasts', 'audiobooks', 'experimental', 'image_cache', 'beatport', 'lidarr_compat', 'seerr_compat', 'readmeabook', 'mcp', 'server_activity']:
+                for service in ['spotify', 'plex', 'jellyfin', 'navidrome', 'music_assistant', 'soulseek', 'download_source', 'settings', 'database', 'metadata_enhancement', 'file_organization', 'playlist_sync', 'tidal', 'tidal_download', 'qobuz', 'hifi', 'hifi_download', 'soundcloud_download', 'deezer_download', 'amazon_download', 'lidarr_download', 'prowlarr', 'jackett', 'flaresolverr', 'lucida', 'cyan_dl', 'lrclib', 'torrent_client', 'usenet_client', 'listenbrainz', 'acoustid', 'lastfm', 'genius', 'pollinations', 'fanart', 'import', 'lossy_copy', 'album_downloads', 'listening_stats', 'holiday_music', 'ui_appearance', 'youtube', 'content_filter', 'itunes', 'm3u_export', 'musicbrainz', 'deezer', 'audiodb', 'metadata', 'hydrabase', 'security', 'discogs', 'concerts', 'library', 'discover', 'wishlist', 'genre_whitelist', 'post_processing', 'loudness', 'playlists', 'podcasts', 'audiobooks', 'experimental', 'image_cache', 'beatport', 'lidarr_compat', 'seerr_compat', 'readmeabook', 'mcp', 'server_activity']:
                     if service in new_settings:
                         if service == 'experimental' and isinstance(_experimental_in, dict):
                             continue
@@ -9336,7 +9337,7 @@ def start_download():
                 bind_correlated_grab_transfer(_acq_markers, download_id)
                 # Register download for post-processing (simple transfer to /Transfer)
                 context_key = _make_context_key(username, filename)
-                is_streaming_source = username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend')
+                is_streaming_source = username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl')
                 # Per-download check overrides (Library v2 interactive search passes
                 # these): skip AcoustID and/or quality-quarantine checks on request.
                 _skip_checks = []
@@ -9994,7 +9995,7 @@ def _sweep_completed_downloads():
         _streaming_listed = True
 
         for download in all_streaming_downloads:
-            if download.username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend'):
+            if download.username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl'):
                 source_label = download.username.title()
                 # Convert DownloadStatus to transfer format that frontend expects
                 streaming_transfer = {
@@ -10157,7 +10158,7 @@ _DOWNLOAD_SWEEP_SECONDS = 5
 # which client listings the last sweep could read: a download is only called
 # vanished when its own client was read and didn't list it
 _last_sweep_listing: dict = {'slskd': False, 'streaming': False}
-_STREAMING_SOURCES = ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend')
+_STREAMING_SOURCES = ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl')
 # release-level sources: a grab is a whole release, which only batch-task
 # post-processing (release import) can map to tracks. this single-file sweep
 # can't import one, so their contexts never keep it awake. a torrent or usenet
@@ -18379,7 +18380,7 @@ def _try_source_reuse(task_id, batch_id, track):
     if not source_tracks or not last_source:
         _sr.info("Skipped — no source_tracks or no last_source")
         return False
-    if last_source.get('username') in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend'):
+    if last_source.get('username') in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl'):
         _sr.info(f"Skipped — {last_source.get('username')} source (no folder-based reuse)")
         return False
 
@@ -18481,7 +18482,7 @@ def _store_batch_source(batch_id, username, filename):
     """Browse the successful download's folder and store results on the batch for reuse."""
     _sr = source_reuse_logger
     _sr.info(f"_store_batch_source called: batch={batch_id}, user={username}, file={filename}")
-    if not batch_id or username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'torrent', 'usenet'):
+    if not batch_id or username in ('youtube', 'tidal', 'qobuz', 'hifi', 'deezer_dl', 'lidarr', 'soundcloud', 'amazon', 'friend', 'lucida', 'cyan_dl', 'torrent', 'usenet'):
         _sr.info(f"Skipped — no batch_id or streaming source ({username})")
         return
 

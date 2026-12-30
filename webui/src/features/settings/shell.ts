@@ -440,6 +440,7 @@ export const SOURCE_CONFIG_ID_BY_SRC: Record<string, string> = {
   hifi: 'hifi-download-settings-container',
   deezer_dl: 'deezer-download-settings-container',
   lucida: 'lucida-settings-container',
+  cyan_dl: 'cyan-dl-settings-container',
   lidarr: 'lidarr-download-settings-container',
   soundcloud: 'soundcloud-download-settings-container',
   torrent: 'torrent-client-settings-container',

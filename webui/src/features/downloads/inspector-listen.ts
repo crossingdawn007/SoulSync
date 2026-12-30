@@ -23,6 +23,7 @@ const SERVICE_SOURCES = new Set([
   'soundcloud',
   'amazon',
   'lucida',
+  'cyan_dl',
 ]);
 
 export function canListen(row: InspectorCandidate): boolean {

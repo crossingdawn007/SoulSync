@@ -122,6 +122,7 @@ describe('the order, read back', () => {
       'qobuz',
       'deezer_dl',
       'lucida',
+      'cyan_dl',
       'soundcloud',
       'hifi',
       'torrent',

@@ -227,6 +227,7 @@ _SOURCE_NAMES = {
     "qobuz": "Qobuz", "deezer": "Deezer", "deezer_dl": "Deezer", "torrent": "Torrent client",
     "usenet": "Usenet client", "lidarr": "Lidarr", "soundcloud": "SoundCloud", "amazon": "Amazon Music",
     "lucida": "Lucida",
+    "cyan_dl": "Cyan-DL",
 }
 
 

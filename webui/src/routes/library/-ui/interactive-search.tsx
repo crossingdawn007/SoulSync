@@ -289,6 +289,7 @@ const SOURCE_LABELS: Record<string, string> = {
   lidarr: 'Lidarr',
   friend: "Friend's server",
   lucida: 'Lucida',
+  cyan_dl: 'Cyan-DL',
 };
 
 /** The download source (Soulseek / Usenet / HiFi / …) for the Source column. */

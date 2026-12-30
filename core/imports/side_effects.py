@@ -331,7 +331,7 @@ def record_library_history_download(context: Dict[str, Any]) -> None:
         source_track_id = search_result.get("track_id", "") or search_result.get("id", "") or ti.get("id", "")
         source_track_title = search_result.get("title", "") or search_result.get("name", "")
         source_artist = search_result.get("artist", "")
-        if source_filename and "||" in source_filename and username in ("tidal", "youtube", "qobuz", "hifi", "deezer_dl", "lidarr", "soundcloud", "amazon", "friend", "lucida"):
+        if source_filename and "||" in source_filename and username in ("tidal", "youtube", "qobuz", "hifi", "deezer_dl", "lidarr", "soundcloud", "amazon", "friend", "lucida", "cyan_dl"):
             stream_id = source_filename.split("||")[0]
             if stream_id and not source_track_id:
                 source_track_id = stream_id
@@ -440,6 +440,7 @@ def record_download_provenance(context: Dict[str, Any],
             "hifi": "hifi",
             "deezer_dl": "deezer",
             "lucida": "lucida",
+            "cyan_dl": "cyan_dl",
             "lidarr": "lidarr",
             "soundcloud": "soundcloud",
             "amazon": "amazon",

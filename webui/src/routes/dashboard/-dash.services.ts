@@ -217,6 +217,7 @@ export const DOWNLOAD_SOURCE_NAMES: Record<string, string> = {
   usenet: 'Usenet',
   hybrid: 'Hybrid',
   lucida: 'Lucida',
+  cyan_dl: 'Cyan-DL',
 };
 
 export function soulseekCard(statusData: GenericServiceStatus): ServiceCardView {

@@ -188,7 +188,7 @@ def prepare_stream_task(track_data, deps: PrepareStreamDeps):
             poll_interval = POLL_INTERVAL
             queue_timeout = QUEUE_TIMEOUT
             no_progress_timeout = (
-                300.0 if track_data.get('username') == 'lucida' else NO_PROGRESS_TIMEOUT
+                300.0 if track_data.get('username') in ('lucida', 'cyan_dl') else NO_PROGRESS_TIMEOUT
             )
             started_at = time.monotonic()
             last_progress_at = started_at

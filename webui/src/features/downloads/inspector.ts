@@ -21,6 +21,7 @@ export const DOWNLOAD_SERVICE_ICONS: Record<string, string> = {
   usenet: '📰',
   friend: '🤝',
   lucida: '🌐',
+  cyan_dl: '💿',
 };
 
 export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
@@ -38,6 +39,7 @@ export const DOWNLOAD_SERVICE_LABELS: Record<string, string> = {
   usenet: 'Usenet',
   friend: "Friend's server",
   lucida: 'Lucida',
+  cyan_dl: 'Cyan-DL',
 };
 
 /** 90/70 score banding shared by both steps (3446, 3640). */

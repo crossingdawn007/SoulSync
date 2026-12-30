@@ -133,11 +133,12 @@ describe('the service card views', () => {
     expect(soulseekCard({ connected: true, source: 'deezer_dl' }).title).toBe('Deezer');
     expect(soulseekCard({ connected: true, source: 'hifi' }).title).toBe('HiFi');
     expect(soulseekCard({ connected: true, source: 'lucida' }).title).toBe('Lucida');
+    expect(soulseekCard({ connected: true, source: 'cyan_dl' }).title).toBe('Cyan-DL');
     expect(soulseekCard({ connected: true, source: 'unknown-thing' }).title).toBe(
       'Download Source',
     );
     expect(soulseekCard({ connected: true }).title).toBeNull();
-    expect(Object.keys(DOWNLOAD_SOURCE_NAMES)).toHaveLength(13);
+    expect(Object.keys(DOWNLOAD_SOURCE_NAMES)).toHaveLength(14);
   });
 });
 

@@ -176,6 +176,7 @@ const SOURCE_LABELS: Record<string, string> = {
   soundcloud: 'SoundCloud',
   friend: "Friend's server",
   lucida: 'Lucida',
+  cyan_dl: 'Cyan-DL',
 };
 
 /** Known source → display name; an unknown one shows raw, none shows 'Release'. */

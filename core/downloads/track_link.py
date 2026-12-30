@@ -64,6 +64,7 @@ _HOSTS = (
     ('tidal.com', 'tidal'),
     ('qobuz.com', 'qobuz'),
     ('deezer.com', 'deezer'),
+    ('music.amazon.', 'cyan_dl'),
 )
 
 # Path keywords this source will resolve. Tidal/Qobuz download by track id
@@ -72,6 +73,7 @@ _KINDS_BY_SOURCE = {
     'tidal': ('track',),
     'qobuz': ('track',),
     'deezer': ('track', 'album'),
+    'cyan_dl': ('track',),
 }
 
 
@@ -108,6 +110,16 @@ def parse_download_link(raw: str) -> Optional[ParsedDownloadLink]:
 
     source = next((sid for h, sid in _HOSTS if h in host), None)
     if not source:
+        return None
+
+    if source == 'cyan_dl':
+        segs = [s for s in (parsed.path or '').split('/') if s]
+        for i, seg in enumerate(segs):
+            if seg.lower() in ('track', 'tracks') and i + 1 < len(segs):
+                if re.match(r'[A-Za-z0-9]{10}(?:$|[^A-Za-z0-9])', segs[i + 1]):
+                    # cyan-dl resolves from the original URL (host carries the
+                    # catalogue region), so keep the whole normalised link as id.
+                    return ParsedDownloadLink('cyan_dl', url, 'track')
         return None
 
     allowed = _KINDS_BY_SOURCE.get(source, ('track',))
@@ -175,6 +187,10 @@ def query_from_track_payload(source: str, raw: Any) -> Optional[str]:
         if version and version.lower() not in title.lower():
             title = f"{title} ({version})" if title else version
         artist = _first_artist_name(raw.get('artist') or raw.get('artists'))
+    elif source == 'cyan_dl':
+        tags = raw.get('tags') if isinstance(raw.get('tags'), dict) else raw
+        title = (tags.get('title') or '').strip()
+        artist = (tags.get('artist') or '').strip()
 
     query = f"{artist} {title}".strip()
     return query or (title or None)

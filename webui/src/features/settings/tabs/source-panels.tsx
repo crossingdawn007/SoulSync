@@ -350,8 +350,8 @@ export function LucidaPanel({ store }: { store: SettingsStore }) {
         help="Solves lucida.to's Cloudflare challenge. SoulSync never launches a browser for it."
         more={
           <>
-            Point this at a running FlareSolverr (default port 8191). Without it lucida
-            search and downloads fail.
+            Point this at a running FlareSolverr (default port 8191). Without it lucida search and
+            downloads fail.
           </>
         }
       >
@@ -377,6 +377,35 @@ export function LucidaPanel({ store }: { store: SettingsStore }) {
           ]}
           value={service}
           onChange={(event) => store.set('lucida', 'service', event.target.value)}
+        />
+      </Row>
+    </Panel>
+  );
+}
+
+// ── Cyan-DL ──
+
+export function CyanDlPanel({ store }: { store: SettingsStore }) {
+  const settings = useSettings(store);
+  const quality = text(settings.cyan_dl?.quality) || 'best';
+
+  return (
+    <Panel id="cyan-dl-settings-container">
+      <SheetGroup title="Archive" />
+      <Row
+        field
+        label="FLAC quality"
+        htmlFor="cyan-dl-quality"
+        help="Cyan-DL archives Amazon Music links as lossless FLAC. CD caps at the 16-bit layer."
+      >
+        <Select
+          id="cyan-dl-quality"
+          options={[
+            { value: 'best', label: 'Best available' },
+            { value: 'cd', label: 'CD quality' },
+          ]}
+          value={quality}
+          onChange={(event) => store.set('cyan_dl', 'quality', event.target.value)}
         />
       </Row>
     </Panel>
@@ -1557,5 +1586,6 @@ export function SourcePanels({ store, part }: SettingsTabProps) {
     );
   }
   if (part === 'lucida') return <LucidaPanel store={store} />;
+  if (part === 'cyan_dl') return <CyanDlPanel store={store} />;
   return null;
 }

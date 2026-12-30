@@ -136,11 +136,12 @@ def test_a_row_says_where_it_sits_and_which_source_it_is(order, words):
 
 def test_the_logo_carries_the_row_and_nothing_is_an_emoji(words, view):
     look = words.split("export const SOURCE_LOOK", 1)[1].split("\n};", 1)[0]
-    for source in ("soulseek", "youtube", "tidal", "qobuz", "hifi", "deezer_dl", "lidarr",
-                   "soundcloud", "torrent", "usenet", "extto", "friend", "prowlarr"):
+    for source in ("soulseek", "youtube", "tidal", "qobuz", "hifi", "deezer_dl", "lucida",
+                   "cyan_dl", "lidarr", "soundcloud", "torrent", "usenet", "extto",
+                   "friend", "prowlarr"):
         assert re.search(rf"^  {source}: \{{", look, re.M), f"{source} has no look"
     # every one has a line icon for when there is no logo file
-    assert look.count("icon: '") == 13
+    assert look.count("icon: '") == 15
     # the dark marks are drawn white, in the order and under it alike
     for dark in ("tidal", "qobuz", "soundcloud"):
         block = look.split(f"  {dark}: {{", 1)[1].split("},", 1)[0]
@@ -302,9 +303,9 @@ def test_every_source_panel_is_parked_in_the_page(view, model):
         assert f'part="{part}"' in home
     # Prowlarr renders directly on the dedicated Indexers pill (#2415)
     assert "<ProwlarrPanel" in _read("tabs/downloads/indexers-view.tsx")
-    # eleven sources have a panel; External has none
+    # thirteen sources have a panel; External has none
     ids = model.split("export const SOURCE_CONFIG_ID_BY_SRC", 1)[1].split("};", 1)[0]
-    assert len(re.findall(r"-container'", ids)) == 11 and "extto" not in ids
+    assert len(re.findall(r"-container'", ids)) == 13 and "extto" not in ids
 
 
 def test_the_panel_is_moved_into_the_sheet_never_copied():

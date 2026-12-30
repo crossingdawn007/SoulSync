@@ -271,6 +271,7 @@ export function SourcePanelsHome(props: SettingsTabProps) {
       <SourcePanels {...props} part="hifi" />
       <SourcePanels {...props} part="deezer-soundcloud-lidarr" />
       <SourcePanels {...props} part="lucida" />
+      <SourcePanels {...props} part="cyan_dl" />
       <MoreSourcePanels {...props} part="youtube" />
       <MoreSourcePanels {...props} part="torrent-usenet" />
     </div>

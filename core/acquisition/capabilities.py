@@ -59,6 +59,12 @@ _SOURCES: Dict[str, SourceCapabilities] = {
     "youtube": SourceCapabilities("youtube", True, False),
     "soundcloud": SourceCapabilities("soundcloud", True, False),
     "friend": SourceCapabilities("friend", True, False, supports_quality_metadata=True),
+    "lucida": SourceCapabilities(
+        "lucida", True, False, search_by_id=True,
+        supports_cancel_remove=True, supports_quality_metadata=True),
+    "cyan_dl": SourceCapabilities(
+        "cyan_dl", True, False, search_by_id=True,
+        supports_cancel_remove=True, supports_quality_metadata=True),
 }
 
 

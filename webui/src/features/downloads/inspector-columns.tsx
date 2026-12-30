@@ -53,6 +53,7 @@ const KEYED_SERVICES = new Set([
   'usenet',
   'friend',
   'lucida',
+  'cyan_dl',
 ]);
 
 /**

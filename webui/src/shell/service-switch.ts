@@ -78,6 +78,7 @@ const _SS_BRAND: Record<string, string> = {
   lidarr: '#3fbf6e',
   soundcloud: '#ff5500',
   lucida: '#00b3a4',
+  cyan_dl: '#00b8d4',
 };
 function _ssBrand(id: string): string {
   return _SS_BRAND[id] || '#7c5cff';
@@ -122,6 +123,7 @@ const _SS_DL_FALLBACK: Record<string, string> = {
   torrent: 'Torrent',
   usenet: 'Usenet',
   lucida: 'Lucida',
+  cyan_dl: 'Cyan-DL',
 };
 
 export function _ssDownloadInfo(id: string): { name: string; logo?: string; emoji?: string } {
