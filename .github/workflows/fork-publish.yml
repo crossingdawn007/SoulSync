@@ -2,10 +2,12 @@ name: Publish fork image
 
 # Fork-only: build the patched image and push it to GHCR so the arr-stack
 # chart can pin it. The upstream workflow is restricted to Nezreka/SoulSync.
+# `main` is the canonical fork integration branch: forklift rebases it onto
+# the latest upstream release, then pushes trigger this build.
 on:
   push:
     branches:
-      - fix/oidc-admin-groups
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +23,19 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Verify latest upstream release is included
+        run: |
+          git remote add upstream https://github.com/Nezreka/SoulSync.git
+          git fetch --no-tags upstream main
+          upstream_sha=$(git rev-parse upstream/main)
+          if ! git merge-base --is-ancestor "$upstream_sha" HEAD; then
+            echo "HEAD $(git rev-parse HEAD) does not include upstream/main ($upstream_sha)." >&2
+            echo "Rebase the fork onto the latest upstream release with forklift sync before publishing." >&2
+            exit 1
+          fi
 
       - name: Set lowercase owner
         run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
@@ -43,6 +58,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/${{ env.OWNER }}/soulsync:${{ github.sha }}
-            ghcr.io/${{ env.OWNER }}/soulsync:oidc-admin-groups
+            ghcr.io/${{ env.OWNER }}/soulsync:main
           cache-from: type=gha
           cache-to: type=gha,mode=max

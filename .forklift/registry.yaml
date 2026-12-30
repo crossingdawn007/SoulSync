@@ -1,0 +1,252 @@
+# forklift registry — crossingdawn007/SoulSync
+#
+# Fork of Nezreka/SoulSync carrying the fork's library/download patches on top
+# of the latest upstream release. `main` is the canonical integration branch;
+# every push to `main` builds the GHCR image pinned by arr-stack's SoulSync
+# chart.
+
+generatedAt: "2026-12-30T00:00:00Z"
+
+# git rev-list --count origin/main..main after the last fork commit.
+expected_fork_commit_count: 12
+
+features:
+  - name: "fork-build"
+    description: "Fork-only container image workflow and Dockerfile wiring (ffmpeg + vendored lucidadl). Builds and publishes only from main, and refuses a commit that does not include upstream/main."
+    owned_paths:
+      - ".github/workflows/fork-publish.yml"
+      - "Dockerfile"
+    protecting_tests: []
+    coverage_exempt: "Build and publishing wiring; verified by the fork-publish GitHub Actions run and the image digest pinned in arr-stack."
+    implementation: |
+      `.github/workflows/fork-publish.yml` runs on pushes to `main` and on workflow_dispatch.
+      It checks out full history, fetches Nezreka/SoulSync main, and fails unless that upstream
+      tip is an ancestor of the built commit. It then builds linux/amd64 and pushes both
+      `ghcr.io/crossingdawn007/soulsync:<sha>` and `:main`. `Dockerfile` installs ffmpeg and the
+      vendored lucidadl package.
+    upstream_behavior: "Upstream's publish workflow only runs in Nezreka/SoulSync; the fork workflow replaces it for the fork."
+    invariants:
+      - "The fork image is built from main, never from an ad-hoc feature branch."
+      - "A build fails unless upstream/main is an ancestor of the built commit."
+      - "Both main and immutable commit-SHA tags are pushed to GHCR."
+    status: "active"
+
+  - name: "jellyfin-stream"
+    description: "Stream Jellyfin library tracks when their media file is not mounted locally."
+    owned_paths:
+      - "core/jellyfin_client.py"
+      - "tests/test_jellyfin_stream_url.py"
+    protecting_tests:
+      - "tests/test_jellyfin_stream_url.py"
+    test_command: "python3 -m pytest -q"
+    implementation: |
+      `core/jellyfin_client.py` builds a Jellyfin stream URL fallback when a library track has no
+      mounted media file. `tests/test_jellyfin_stream_url.py` pins the URL shape.
+    upstream_behavior: "Previously Jellyfin library tracks without mounted media had no stream URL."
+    status: "active"
+
+  - name: "admin-download-permissions"
+    description: "Allow an admin profile to download tracks."
+    owned_paths:
+      - "core/permissions.py"
+      - "tests/test_profile_security_sept24.py"
+    protecting_tests:
+      - "tests/test_profile_security_sept24.py"
+    test_command: "python3 -m pytest -q"
+    implementation: |
+      `core/permissions.py` grants the download permission to admin profiles.
+    status: "active"
+
+  - name: "lucidadl-download-source"
+    description: "Vendored lucidadl package and the Lucida download source plugin."
+    owned_paths:
+      - "core/lucida_clearance.py"
+      - "core/lucida_client.py"
+      - "core/lucida_search.py"
+      - "pyproject.toml"
+      - "tests/search/test_search_basic.py"
+      - "tests/streaming/test_prepare.py"
+      - "tests/test_lucida_client.py"
+      - "tests/test_lucida_settings.py"
+      - "vendor/lucidadl/**"
+    protecting_tests:
+      - "tests/test_lucida_client.py"
+      - "tests/test_lucida_settings.py"
+      - "tests/search/test_search_basic.py"
+      - "tests/streaming/test_prepare.py"
+    test_command: "python3 -m pytest -q"
+    implementation: |
+      Vendored `vendor/lucidadl` plus the `core/lucida_client.py` DownloadSourcePlugin
+      (`source='lucida'`), clearing/search helpers, and the upstream `pyproject.toml` ruff exclusion
+      that keeps lint out of the vendored package.
+    upstream_behavior: "Adds a new lucida download source and search provider alongside upstream sources."
+    invariants:
+      - "The vendored lucidadl tree stays intact and excluded from ruff."
+      - "Lucida search results are tagged source='lucida' and settings persist in the lucida section."
+      - "Lucida installs remain playable through the normal streaming path."
+    status: "active"
+
+  - name: "cyan-dl-download-source"
+    description: "Headless native Python cyan_dl Amazon Music download source (sealed envelope + ffmpeg decryption)."
+    owned_paths:
+      - "core/acquisition/capabilities.py"
+      - "core/cyan_dl.py"
+      - "core/cyan_dl_client.py"
+      - "core/downloads/track_link.py"
+      - "tests/test_cyan_dl_client.py"
+      - "tests/test_settings_downloads_sources.py"
+    protecting_tests:
+      - "tests/test_cyan_dl_client.py"
+      - "tests/test_settings_downloads_sources.py"
+    test_command: "python3 -m pytest -q"
+    implementation: |
+      `core/cyan_dl.py` implements the cyan-dl sealed P-256 ECDH/HKDF/AES-GCM request and
+      five-layer response envelope plus range downloads. `core/cyan_dl_client.py` implements the
+      DownloadSourcePlugin (`source='cyan_dl'`), writing local FLACs via ffmpeg decryption and
+      tagging. `core/downloads/track_link.py` parses pasted Amazon Music /tracks/<ASIN> URLs and
+      maps them to cyan_dl.
+    upstream_behavior: "Adds a new Amazon Music track download source; upstream had no native cyan_dl source."
+    invariants:
+      - "cyan_dl requires no browser and no credentials; it writes only to SoulSync's local download_path."
+      - "Amazon track URLs route to cyan_dl while preserving the full URL host."
+      - "Protocol endpoints/pubkey constants must be updated together when cyan-dl rotates them."
+    status: "active"
+
+  - name: "download-source-wiring"
+    description: "Shared SoulSync wiring (backend registries, source policy, settings, WebUI labels/panels) for the fork's added download sources."
+    owned_paths:
+      - "core/connection_test.py"
+      - "core/download_orchestrator.py"
+      - "core/download_plugins/registry.py"
+      - "core/downloads/candidate_pool.py"
+      - "core/downloads/failed_blocklist.py"
+      - "core/downloads/live_detail.py"
+      - "core/downloads/source_policy.py"
+      - "core/downloads/validation.py"
+      - "core/help/health.py"
+      - "core/imports/lossless_check.py"
+      - "core/imports/side_effects.py"
+      - "core/search/basic.py"
+      - "core/streaming/prepare.py"
+      - "tests/test_download_plugin_conformance.py"
+      - "web_server.py"
+      - "webui/src/features/downloads/inspector-columns.tsx"
+      - "webui/src/features/downloads/inspector-listen.ts"
+      - "webui/src/features/downloads/inspector.ts"
+      - "webui/src/features/settings/guard/manifest.json"
+      - "webui/src/features/settings/shell.ts"
+      - "webui/src/features/settings/tabs/downloads/sources-view.tsx"
+      - "webui/src/features/settings/tabs/downloads/words.ts"
+      - "webui/src/features/settings/tabs/source-panels.tsx"
+      - "webui/src/features/settings/tabs/sources-model.ts"
+      - "webui/src/features/settings/tabs/sources.test.tsx"
+      - "webui/src/routes/active-downloads/-adl.helpers.ts"
+      - "webui/src/routes/dashboard/-dash.services.test.ts"
+      - "webui/src/routes/dashboard/-dash.services.ts"
+      - "webui/src/routes/library/-ui/interactive-search.tsx"
+      - "webui/src/shell/service-switch.ts"
+      - "webui/src/shell/track-detail.ts"
+    protecting_tests:
+      - "tests/test_download_plugin_conformance.py"
+      - "tests/test_lucida_client.py"
+      - "tests/test_cyan_dl_client.py"
+    test_command: "python3 -m pytest -q"
+    implementation: |
+      Shared upstream files modified to register, route, validate, display, and configure the
+      fork's download sources (lucida and cyan_dl): plugin registry/capabilities, source policy,
+      candidate pools, failure blocklists, health/connection tests, lossless checks, import side
+      effects, search/stream preparation, Flask routes, WebUI source panels/labels/tests and the
+      settings-guard manifest.
+    upstream_behavior: "Extends upstream's source enums/policies/UI to include fork-added sources."
+    invariants:
+      - "Both lucida and cyan_dl remain registered across source policy and capability lists."
+      - "WebUI source settings/panels and guard manifest entries stay in sync with the backend."
+      - "Running Python conformance and source tests plus WebUI tests covers the shared wiring."
+    status: "active"
+
+divergences: []
+removals: []
+owned_symbols: []
+
+harness:
+  version: 1
+
+  fork:
+    name: "crossingdawn007/SoulSync"
+    short: "soulsync-fork"
+    remote: "fork"
+    branch: "main"
+
+  upstream:
+    name: "Nezreka/SoulSync"
+    short: "soulsync"
+    remote: "origin"
+    branch: "main"
+
+  project:
+    languages: ["python", "typescript"]
+    source_roots:
+      - "core/"
+      - "web_server.py"
+      - "webui/src/"
+      - "vendor/lucidadl/"
+      - ".github/workflows/"
+      - "Dockerfile"
+      - "pyproject.toml"
+    test_globs:
+      - "tests/"
+      - "webui/src/**/*.test.ts"
+      - "webui/src/**/*.test.tsx"
+      - "vendor/lucidadl/tests/"
+    typecheck_command: "python3 -m compileall -q core web_server.py"
+    test_command: "python3 -m pytest -q"
+    lint_command: "git diff --check"
+    conflict_marker_globs:
+      - "core/**/*.py"
+      - "tests/**/*.py"
+      - "web_server.py"
+      - "webui/src/**/*.ts"
+      - "webui/src/**/*.tsx"
+      - "webui/src/**/*.json"
+      - "Dockerfile"
+      - ".github/workflows/*.yml"
+    package_aliases: {}
+
+  checks:
+    behavioral_source_regex: "^(core/|webui/src/|vendor/lucidadl/).*\\.(py|ts|tsx)$|^web_server\\.py$"
+    native_sentinel: null
+    footprint_baseline: ".forklift/footprint-baseline.json"
+    excludes:
+      - ".forklift/"
+      - "AGENT.md"
+      - ".agents/"
+
+  sync_command: "forklift sync"
+  sync_runner: "forklift sync"
+  sync_state_path: "~/.omp/forklift/soulsync-sync-state.json"
+  sync_log_path: "~/.omp/forklift/soulsync-sync-log.jsonl"
+  fork_doc: ".forklift/README.md"
+
+knowledge: |
+  ## SoulSync fork rules
+
+  - The fork tracks the latest upstream **stable release** via `origin/main` (Nezreka/SoulSync).
+    `main` is the only integration branch; feature branches and `fix/oidc-admin-groups` are not
+    published. Rebase with `forklift sync` after checking the latest release tag/release page.
+  - Upstream PR #2903 (OIDC admin-group promotion) is already in 3.7.5; do NOT re-add fork commit
+    71e3350 / fix/oidc-admin-promotion.
+  - Upstream `main` may sit on a release while `release-3.7.x` branches and `dev` advance; target
+    `origin/main` for releases unless the user explicitly asks for a dev cut.
+  - Shared integration files are owned by `download-source-wiring`; source-specific files stay in
+    `lucidadl-download-source` and `cyan-dl-download-source`. Keep changes in own files where
+    possible; when resolving a conflict in shared wiring, preserve both sources' registrations.
+  - `fork-publish.yml` intentionally requires `upstream/main` to be an ancestor of HEAD. When
+    pushing after a sync, push `fork main`; the helper guard rejects stale builds.
+  - Never push fork commits to `origin` (Nezreka/SoulSync); push only to `fork`.
+
+post_sync_knowledge: |
+  - Verify `git merge-base --is-ancestor origin/main main` and that `main` is still based on the
+    latest stable release (`git ls-remote --tags origin | sort -V | tail`).
+  - Run the Python source/conformance tests and WebUI settings/dashboard tests before pushing
+    `fork main`; then update the arr-stack SoulSync chart digest in PR #102 (or a follow-up PR)
+    after the fork-publish workflow succeeds.
