@@ -119,10 +119,40 @@ def tidal_track_id(track_data: Dict[str, Any]) -> Optional[str]:
     return track_id if source == "tidal" else None
 
 
+def amazon_track_url(track_data: Dict[str, Any]) -> Optional[str]:
+    """The Amazon Music track URL carried by a downloaded track's metadata.
+
+    Enhanced-search link resolution creates an Amazon card with the original
+    regional track URL in ``external_urls.amazon``; the download modal only
+    sends metadata, so cyan_dl needs this URL passed through the track hint.
+    """
+    if not isinstance(track_data, dict):
+        return None
+    urls = track_data.get("external_urls")
+    candidates: list[Any] = []
+    if isinstance(urls, dict):
+        for key in ("amazon", "amazonMusic", "amazon_music"):
+            if urls.get(key):
+                candidates.append(urls[key])
+        candidates.extend(urls.values())
+    for key in ("url", "external_url"):
+        if track_data.get(key):
+            candidates.append(track_data[key])
+    from core.downloads.track_link import parse_download_link
+    for candidate in candidates:
+        if not isinstance(candidate, str):
+            continue
+        link = parse_download_link(candidate)
+        if link and link.source == "cyan_dl" and link.kind == "track":
+            return link.entity_id
+    return None
+
+
 def hint_from_track(track_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """{title, artist, album, duration_ms, deezer_id, tidal_id} for a download task's track. the artist is
-    the track's own first artist, not the album artist: a soundtrack's album
-    artist ("Alan Menken, Aladdin - Cast, Disney") names nobody on the song"""
+    """{title, artist, album, duration_ms, deezer_id, tidal_id, amazon_url} for a
+    download task's track. the artist is the track's own first artist, not the
+    album artist: a soundtrack's album artist ("Alan Menken, Aladdin - Cast,
+    Disney") names nobody on the song"""
     if not isinstance(track_data, dict):
         return None
     title = str(track_data.get("name") or track_data.get("title") or "").strip()
@@ -153,6 +183,7 @@ def hint_from_track(track_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         "duration_ms": duration_ms,
         "deezer_id": deezer_track_id(track_data),
         "tidal_id": tidal_track_id(track_data),
+        "amazon_url": amazon_track_url(track_data),
     }
 
 
@@ -198,4 +229,4 @@ def _album_download_info(track_data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 __all__ = ["track_hint_context", "current_track_hint", "hint_from_track", "deezer_track_id", "tidal_track_id",
-           "track_isrc"]
+           "amazon_track_url", "track_isrc"]

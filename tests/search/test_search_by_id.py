@@ -528,3 +528,59 @@ def test_resolve_discogs_artist():
 
 def test_discogs_in_supported_sources():
     assert 'discogs' in by_id.SUPPORTED_SOURCES
+
+
+# ── Amazon Music track links (cyan_dl) ─────────────────────────────────────
+
+AMAZON_TRACK_URL = 'https://music.amazon.in/tracks/B07PHK2P77'
+
+
+def test_parse_amazon_track_url():
+    assert by_id.parse_metadata_identifier(AMAZON_TRACK_URL) == [
+        LookupTarget('amazon', 'track', 'B07PHK2P77')
+    ]
+
+
+def test_parse_amazon_track_url_without_scheme():
+    assert by_id.parse_metadata_identifier('music.amazon.in/tracks/B07PHK2P77') == [
+        LookupTarget('amazon', 'track', 'B07PHK2P77')
+    ]
+
+
+def test_parse_amazon_album_url_is_ignored():
+    assert by_id.parse_metadata_identifier('https://music.amazon.in/albums/B07SNGYBSW') == []
+
+
+def test_resolve_amazon_track_uses_cyan_dl_metadata():
+    calls = []
+
+    class _Cyan:
+        def get_track_details(self, url):
+            calls.append(url)
+            return {
+                'id': 'B07PHK2P77',
+                'name': 'Track Title',
+                'artists': [{'name': 'Artist'}],
+                'album': {'id': 'B0ALBUM', 'name': 'Album', 'total_tracks': 3},
+                'external_urls': {'amazon': 'https://music.amazon.com/albums/B07PHK2P77'},
+            }
+
+    class _Orchestrator:
+        def client(self, name):
+            assert name == 'cyan_dl'
+            return _Cyan()
+
+    class _Deps:
+        download_orchestrator = _Orchestrator()
+
+    res = by_id.resolve_identifier(
+        AMAZON_TRACK_URL, deps=_Deps(),
+        client_resolver=lambda source: (_ for _ in ()).throw(AssertionError(source)),
+    )
+    assert res['available'] is True
+    assert res['source'] == 'amazon'
+    assert res['tracks'][0]['name'] == 'Track Title'
+    assert res['tracks'][0]['artist'] == 'Artist'
+    assert res['tracks'][0]['album'] == 'Album'
+    assert res['tracks'][0]['external_urls']['amazon'] == AMAZON_TRACK_URL
+    assert calls == [AMAZON_TRACK_URL]

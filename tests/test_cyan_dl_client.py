@@ -10,6 +10,7 @@ from pathlib import Path
 from core.cyan_dl import b64url_encode, seal_decode, seal_encode
 from core.cyan_dl_client import CyanDlDownloadClient
 from core.download_engine import DownloadEngine
+from core.downloads.track_hint import hint_from_track, track_hint_context
 from core.downloads.track_link import parse_download_link, query_from_track_payload
 
 URL = "https://music.amazon.in/tracks/B07SPVSSMW"
@@ -141,3 +142,39 @@ def test_download_writes_flac_and_completes_engine_record(tmp_path, monkeypatch)
     assert record["state"] == "Completed, Succeeded"
     assert record["file_path"].endswith("/Janavary Nilavee.flac")
     assert [Path(p).name for p in record["audio_files"]] == ["Janavary Nilavee.flac"]
+
+
+def test_track_details_builds_metadata_card(tmp_path, monkeypatch):
+    monkeypatch.setattr("core.cyan_dl_client.fetch_track_info", lambda url, **kw: _fake_info())
+    client = _client(tmp_path, DownloadEngine(), tmp_path / "ffmpeg")
+
+    card = client.get_track_details(URL)
+
+    assert card is not None
+    assert card["id"] == "B07SPVSSMW"
+    assert card["name"] == "Janavary Nilavee"
+    assert card["artists"] == [{"name": "Krishnaraj & Sujatha"}]
+    assert card["album"]["name"] == "En Uyir Nee Thaane"
+    assert card["external_urls"] == {"amazon": URL}
+
+
+def test_search_uses_amazon_url_hint_for_text_download_query(tmp_path, monkeypatch):
+    monkeypatch.setattr("core.cyan_dl_client.fetch_track_info", lambda url, **kw: _fake_info())
+    client = _client(tmp_path, DownloadEngine(), tmp_path / "ffmpeg")
+
+    with track_hint_context({"amazon_url": URL}):
+        tracks, albums = asyncio.run(client.search("Krishnaraj Sujatha Janavary Nilavee"))
+
+    assert albums == []
+    assert len(tracks) == 1
+    assert tracks[0]._source_metadata["track_id"] == URL
+
+
+def test_hint_from_track_keeps_amazon_track_url():
+    hint = hint_from_track({
+        "name": "Janavary Nilavee",
+        "artists": [{"name": "Krishnaraj & Sujatha"}],
+        "external_urls": {"amazon": URL},
+    })
+    assert hint is not None
+    assert hint["amazon_url"] == URL

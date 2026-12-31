@@ -8,7 +8,7 @@
 generatedAt: "2026-12-30T00:00:00Z"
 
 # git rev-list --count origin/main..main after the last fork commit.
-expected_fork_commit_count: 12
+expected_fork_commit_count: 13
 
 features:
   - name: "fork-build"
@@ -122,12 +122,15 @@ features:
       - "core/downloads/failed_blocklist.py"
       - "core/downloads/live_detail.py"
       - "core/downloads/source_policy.py"
+      - "core/downloads/track_hint.py"
       - "core/downloads/validation.py"
       - "core/help/health.py"
       - "core/imports/lossless_check.py"
       - "core/imports/side_effects.py"
       - "core/search/basic.py"
+      - "core/search/by_id.py"
       - "core/streaming/prepare.py"
+      - "tests/search/test_search_by_id.py"
       - "tests/test_download_plugin_conformance.py"
       - "web_server.py"
       - "webui/src/features/downloads/inspector-columns.tsx"
@@ -150,6 +153,7 @@ features:
       - "tests/test_download_plugin_conformance.py"
       - "tests/test_lucida_client.py"
       - "tests/test_cyan_dl_client.py"
+      - "tests/search/test_search_by_id.py"
     test_command: "python3 -m pytest -q"
     implementation: |
       Shared upstream files modified to register, route, validate, display, and configure the

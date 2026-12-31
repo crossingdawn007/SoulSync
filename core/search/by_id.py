@@ -42,11 +42,12 @@ from urllib.parse import parse_qs, urlparse
 
 logger = logging.getLogger(__name__)
 
-# Sources we can resolve a link/ID against. These are exactly the metadata
-# providers whose public links a user would paste AND whose get-by-id returns
-# the common Spotify-shaped dict. Streaming download backends (Tidal/Qobuz)
-# return raw API shapes and aren't metadata-link sources, so they're omitted.
-SUPPORTED_SOURCES = ('spotify', 'itunes', 'musicbrainz', 'deezer', 'discogs')
+# Sources we can resolve a link/ID against. Most are metadata providers whose
+# public links a user would paste AND whose get-by-id returns the common
+# Spotify-shaped dict. Amazon track links resolve through cyan_dl (the
+# download source that actually handles regional ASINs); other streaming
+# download backends (Tidal/Qobuz) are handled by link_resolver instead.
+SUPPORTED_SOURCES = ('spotify', 'itunes', 'musicbrainz', 'deezer', 'discogs', 'amazon')
 
 # Domains we recognize — used to detect a pasted URL even when the user
 # omitted the scheme (e.g. "open.spotify.com/album/…").
@@ -152,6 +153,16 @@ def _parse_url(raw: str) -> list[LookupTarget]:
                 out.append(t._replace(id=m.group(1)))
         return out
 
+    if 'music.amazon.' in host:
+        # Amazon Music track pages are /tracks/<10-char ASIN> on a regional
+        # host. Only tracks route to cyan_dl; album pages are not supported.
+        for i, seg in enumerate(segs):
+            if seg.lower() in ('track', 'tracks') and i + 1 < len(segs):
+                asin = segs[i + 1]
+                if re.fullmatch(r'[A-Za-z0-9]{10}', asin):
+                    return [LookupTarget('amazon', 'track', asin)]
+        return []
+
     return []
 
 
@@ -175,6 +186,7 @@ def parse_metadata_identifier(raw: str) -> list[LookupTarget]:
         '://' in raw
         or lowered.startswith('www.')
         or any(host in lowered for host in _KNOWN_HOSTS)
+        or 'music.amazon.' in lowered
     )
     if looks_like_url:
         url = raw if '://' in raw else f'https://{raw}'
@@ -294,6 +306,36 @@ def _fetch_track(client: Any, source: str, identifier: str) -> Optional[dict]:
     return client.get_track_details(identifier)
 
 
+def _fetch_amazon_track(raw: str, deps: Any) -> Optional[dict]:
+    """Resolve an Amazon track URL through the configured cyan_dl client.
+
+    Amazon's own metadata client misses regional ASINs; cyan_dl is the
+    download source that actually handles these links and already returns the
+    tags/artwork needed for a search card. The original regional URL is kept
+    so a later download preserves the catalogue region.
+    """
+    orchestrator = getattr(deps, 'download_orchestrator', None) if deps is not None else None
+    if orchestrator is None:
+        return None
+    try:
+        client = orchestrator.client('cyan_dl')
+    except Exception as e:
+        logger.debug(f"Link/ID resolve: cyan_dl client unavailable: {e}")
+        return None
+    if client is None:
+        return None
+    fetch = getattr(client, 'get_track_details', None)
+    if fetch is None:
+        return None
+    url = raw if '://' in raw else f'https://{raw}'
+    try:
+        data = fetch(url)
+    except Exception as e:
+        logger.debug(f"Link/ID resolve: cyan_dl track lookup failed: {e}")
+        return None
+    return data if isinstance(data, dict) else None
+
+
 def _fetch_artist(client: Any, source: str, identifier: str) -> Optional[dict]:
     """Fetch artist metadata by id. Deezer names the method differently; the
     rest share ``get_artist``."""
@@ -399,6 +441,15 @@ def resolve_identifier(
         return _empty_result(raw, message=_MSG_NOT_A_LINK)
 
     for target in targets:
+        if target.source == 'amazon':
+            data = _fetch_amazon_track(raw, deps)
+            if data:
+                card = track_dict_to_card(data)
+                urls = dict(card.get('external_urls') or {})
+                urls['amazon'] = raw if '://' in raw else f'https://{raw}'
+                card['external_urls'] = urls
+                return _hit_result(raw, 'amazon', 'tracks', card)
+            continue
         try:
             client = client_resolver(target.source)
         except Exception as e:

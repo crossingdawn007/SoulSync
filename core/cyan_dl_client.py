@@ -192,6 +192,62 @@ class CyanDlDownloadClient(DownloadSourcePlugin):
         metadata = info.get("metadata")
         return metadata if isinstance(metadata, dict) else None
 
+    def get_track_details(self, raw_ref: str) -> Optional[dict[str, Any]]:
+        """Spotify-shaped track metadata for the enhanced-search link resolver.
+
+        Amazon's metadata client cannot resolve every regional track ASIN; the
+        cyan-dl archive response already carries the same tags and artwork the
+        downloader uses, so the search page can show the exact Amazon track.
+        """
+        url = str(raw_ref)
+        try:
+            info = self._fetch_info(url)
+        except Exception as exc:  # noqa: BLE001 - a bad link is an empty lookup
+            logger.debug("Cyan-DL track details failed for %s: %s", url, exc)
+            return None
+        metadata = info.get("metadata") if isinstance(info.get("metadata"), dict) else {}
+        tags = metadata.get("tags") if isinstance(metadata.get("tags"), dict) else {}
+        track = info.get("track") if isinstance(info.get("track"), dict) else {}
+        stream = info.get("stream") if isinstance(info.get("stream"), dict) else {}
+        title = str(tags.get("title") or "").strip()
+        if not title:
+            return None
+        artwork = metadata.get("artwork_candidates")
+        image_url = next(
+            (
+                candidate
+                for candidate in (artwork if isinstance(artwork, list) else [])
+                if isinstance(candidate, str) and candidate.startswith("https://")
+            ),
+            "",
+        )
+        asin = str(tags.get("asin") or track.get("asin") or "").strip()
+        album_name = str(tags.get("album") or "").strip()
+        release_date = str(tags.get("date") or tags.get("year") or "").strip()
+        return {
+            "id": asin,
+            "name": title,
+            "artists": [{"name": str(tags.get("artist") or "").strip()}],
+            "album": {
+                "id": str(tags.get("album_asin") or "").strip(),
+                "name": album_name,
+                "images": [{"url": image_url}] if image_url else [],
+                "release_date": release_date,
+                "total_tracks": int(tags.get("track_total") or 0),
+            },
+            "duration_ms": int(stream.get("duration_ms") or 0),
+            "external_urls": {"amazon": url},
+            "track_number": tags.get("track_number"),
+            "disc_number": tags.get("disc_number"),
+            "isrc": tags.get("isrc"),
+            "image_url": image_url,
+            "raw_data": {
+                "codec": stream.get("codec"),
+                "bit_depth": stream.get("bit_depth"),
+                "sample_rate": stream.get("sample_rate_hz"),
+            },
+        }
+
     def get_track_result(self, raw_ref: str) -> Optional[TrackResult]:
         url = str(raw_ref)
         info = self._fetch_info(url)
@@ -200,9 +256,14 @@ class CyanDlDownloadClient(DownloadSourcePlugin):
     async def search(
         self, query: str, timeout: int = None, progress_callback=None
     ) -> Tuple[List[TrackResult], List[AlbumResult]]:
+        from core.downloads.track_hint import current_track_hint
         from core.downloads.track_link import parse_download_link
 
         link = parse_download_link(query)
+        if link is None:
+            hint = current_track_hint() or {}
+            hint_url = hint.get("amazon_url") if isinstance(hint, dict) else None
+            link = parse_download_link(hint_url) if isinstance(hint_url, str) else None
         if not link or link.source != _SOURCE or link.kind != "track":
             return [], []
         try:
